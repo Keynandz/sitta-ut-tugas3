@@ -1,0 +1,14 @@
+<div class="tooltip-container"
+     @mouseenter="showTooltip = true"
+     @mouseleave="showTooltip = false">
+    <span v-if="qty > 0 && qty >= safety" class="status-badge status-aman">
+        &#10003; Aman
+    </span>
+    <span v-else-if="qty > 0 && qty < safety" class="status-badge status-menipis">
+        &#9888; Menipis
+    </span>
+    <span v-else class="status-badge status-kosong">
+        &#10007; Kosong
+    </span>
+    <span v-show="showTooltip && catatanHtml" class="tooltip-text" v-html="catatanHtml"></span>
+</div>

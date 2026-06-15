@@ -1,0 +1,121 @@
+<div>
+    <div class="flex-between mb-20">
+        <h2 style="color:#1a237e;">Stok Bahan Ajar</h2>
+        <div style="display:flex;gap:10px;">
+            <button class="btn btn-primary" @click="showAddForm = !showAddForm">
+                {{ showAddForm ? 'Tutup Form' : '+ Tambah Bahan Ajar' }}
+            </button>
+        </div>
+    </div>
+
+    <order-form v-if="showAddForm"
+                :is-edit="false"
+                :upbjj-list="upbjjList"
+                :kategori-list="kategoriList"
+                @submit="onAddStok"
+                @cancel="showAddForm = false">
+    </order-form>
+
+    <order-form v-if="showEditForm"
+                :is-edit="true"
+                :edit-data="editingItem"
+                :upbjj-list="upbjjList"
+                :kategori-list="kategoriList"
+                @submit="onUpdateStok"
+                @cancel="showEditForm = false">
+    </order-form>
+
+    <div class="card">
+        <div class="card-title">Filter &amp; Urutkan</div>
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label>UT-Daerah</label>
+                <select v-model="filterUpbjj">
+                    <option value="">Semua Daerah</option>
+                    <option v-for="u in upbjjList" :key="u" :value="u" v-text="u"></option>
+                </select>
+            </div>
+            <div class="filter-group" v-show="filterUpbjj !== ''">
+                <label>Kategori MK</label>
+                <select v-model="filterKategori">
+                    <option value="">Semua Kategori</option>
+                    <option v-for="k in availableKategori" :key="k" :value="k" v-text="k"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="checkbox-group">
+                    <input type="checkbox" v-model="filterLowStock">
+                    Stok Menipis / Kosong
+                </label>
+            </div>
+            <div class="filter-group" style="align-self:flex-end;">
+                <button class="btn btn-secondary btn-sm" @click="resetFilter">Reset Filter</button>
+            </div>
+        </div>
+
+        <div class="sort-bar">
+            <span>Urutkan:</span>
+            <button class="sort-btn" :class="{ active: sortBy === 'judul' }"
+                    @click="toggleSort('judul')">Judul {{ sortBy === 'judul' ? (sortDir === 'asc' ? '▲' : '▼') : '' }}</button>
+            <button class="sort-btn" :class="{ active: sortBy === 'qty' }"
+                    @click="toggleSort('qty')">Stok {{ sortBy === 'qty' ? (sortDir === 'asc' ? '▲' : '▼') : '' }}</button>
+            <button class="sort-btn" :class="{ active: sortBy === 'harga' }"
+                    @click="toggleSort('harga')">Harga {{ sortBy === 'harga' ? (sortDir === 'asc' ? '▲' : '▼') : '' }}</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Kode / Nama MK</th>
+                        <th>Kategori</th>
+                        <th>UT-Daerah</th>
+                        <th>Lokasi Rak</th>
+                        <th>Harga</th>
+                        <th>Jumlah Stok</th>
+                        <th>Safety Stock</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(item, index) in filteredSortedStok" :key="item.kode">
+                        <td v-text="index + 1"></td>
+                        <td>
+                            <strong v-text="item.kode"></strong><br>
+                            <span v-text="item.judul"></span>
+                        </td>
+                        <td v-text="item.kategori"></td>
+                        <td v-text="item.upbjj"></td>
+                        <td v-text="item.lokasiRak"></td>
+                        <td>{{ item.harga | rupiah }}</td>
+                        <td>{{ item.qty | satuan('buah') }}</td>
+                        <td>{{ item.safety | satuan('buah') }}</td>
+                        <td>
+                            <status-badge :qty="item.qty" :safety="item.safety" :catatan-html="item.catatanHTML"></status-badge>
+                        </td>
+                        <td>
+                            <button class="btn btn-warning btn-sm" @click="startEdit(item)" title="Edit">&#9998;</button>
+                            <button class="btn btn-danger btn-sm" @click="confirmDelete(item, index)" title="Hapus">&#128465;</button>
+                        </td>
+                    </tr>
+                    <tr v-if="filteredSortedStok.length === 0">
+                        <td colspan="10" class="text-center empty-state">Tidak ada data stok yang sesuai filter.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="mt-10" style="font-size:0.85rem;color:#888;">
+            Menampilkan {{ filteredSortedStok.length }} dari {{ stokData.length }} data
+        </p>
+    </div>
+
+    <app-modal :visible="showDeleteModal" title="Konfirmasi Hapus"
+               confirm-text="Ya, Hapus"
+               @close="showDeleteModal = false"
+               @confirm="onDeleteStok">
+        <p>Apakah Anda yakin ingin menghapus bahan ajar <strong v-text="deleteTarget ? deleteTarget.item.judul : ''"></strong>?</p>
+        <p style="font-size:0.85rem;color:#888;margin-top:8px;">Data yang dihapus tidak dapat dikembalikan.</p>
+    </app-modal>
+</div>

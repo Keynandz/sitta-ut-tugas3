@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA - Sistem Pemesinan Bahan Ajar UT</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div id="app">
+    <div class="app-header">
+        <h1>SITTA - Sistem Informasi Tiras dan Transaksi Bahan Ajar</h1>
+        <p>Universitas Terbuka</p>
+    </div>
+
+    <div class="tab-nav">
+        <button :class="{ active: tab === 'stok' }" @click="tab = 'stok'">
+            &#128230; Stok Bahan Ajar
+        </button>
+        <button :class="{ active: tab === 'order' }" @click="tab = 'order'">
+            &#128221; Order Baru
+        </button>
+        <button :class="{ active: tab === 'tracking' }" @click="tab = 'tracking'">
+            &#128666; Tracking DO
+        </button>
+    </div>
+
+    <div class="content-area">
+        <ba-stock-table v-if="tab === 'stok'"
+                        :stok-data="stokData"
+                        :upbjj-list="upbjjList"
+                        :kategori-list="kategoriList"
+                        @add-stok="onAddStok"
+                        @update-stok="onUpdateStok"
+                        @delete-stok="onDeleteStok">
+        </ba-stock-table>
+
+        <do-form v-if="tab === 'order'"
+                 :pengiriman-list="pengirimanList"
+                 :paket-list="paketList"
+                 :stok-data="stokData"
+                 @add-tracking="onAddTracking">
+        </do-form>
+
+        <do-tracking v-if="tab === 'tracking'"
+                     :tracking-data="trackingData"
+                     @update-status="onUpdateStatus"
+                     @add-progress="onAddProgress">
+        </do-tracking>
+    </div>
+</div>
+
+<script type="text/x-template" id="tpl-status-badge"></script>
+<script type="text/x-template" id="tpl-app-modal"></script>
+<script type="text/x-template" id="tpl-order-form"></script>
+<script type="text/x-template" id="tpl-stock-table"></script>
+<script type="text/x-template" id="tpl-do-form"></script>
+<script type="text/x-template" id="tpl-do-tracking"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+
+<script>
+function loadTemplate(id, url) {
+    return fetch(url)
+        .then(function(res) { return res.text(); })
+        .then(function(html) {
+            var el = document.getElementById(id);
+            if (el) { el.innerHTML = html; }
+        });
+}
+
+Promise.all([
+    loadTemplate('tpl-status-badge', 'templates/status-badge.html'),
+    loadTemplate('tpl-app-modal', 'templates/app-modal.html'),
+    loadTemplate('tpl-order-form', 'templates/order-form.html'),
+    loadTemplate('tpl-stock-table', 'templates/stock-table.html'),
+    loadTemplate('tpl-do-form', 'templates/do-form.html'),
+    loadTemplate('tpl-do-tracking', 'templates/do-tracking.html')
+]).then(function() {
+    return loadScript('js/services/api.js')
+        .then(function() { return loadScript('js/components/status-badge.js'); })
+        .then(function() { return loadScript('js/components/app-modal.js'); })
+        .then(function() { return loadScript('js/components/order-form.js'); })
+        .then(function() { return loadScript('js/components/stock-table.js'); })
+        .then(function() { return loadScript('js/components/do-form.js'); })
+        .then(function() { return loadScript('js/components/do-tracking.js'); })
+        .then(function() { return loadScript('js/app.js'); });
+}).catch(function(err) {
+    console.error('Gagal memuat template/komponen:', err);
+});
+
+function loadScript(src) {
+    return new Promise(function(resolve, reject) {
+        var script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.body.appendChild(script);
+    });
+}
+</script>
+
+</body>
+</html>

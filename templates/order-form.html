@@ -1,0 +1,68 @@
+<div class="card">
+    <div class="card-title" v-text="isEdit ? 'Edit Bahan Ajar' : 'Tambah Bahan Ajar Baru'"></div>
+    <div class="form-grid">
+        <div class="form-field">
+            <label>Kode MK</label>
+            <input type="text" v-model="form.kode" :class="{ 'input-error': errors.kode }"
+                   :disabled="isEdit" @keyup.enter="submitForm" placeholder="Contoh: EKMA4116">
+            <span class="error-text" v-if="errors.kode" v-text="errors.kode"></span>
+        </div>
+        <div class="form-field">
+            <label>Judul</label>
+            <input type="text" v-model="form.judul" :class="{ 'input-error': errors.judul }"
+                   @keyup.enter="submitForm" placeholder="Judul bahan ajar">
+            <span class="error-text" v-if="errors.judul" v-text="errors.judul"></span>
+        </div>
+        <div class="form-field">
+            <label>Kategori</label>
+            <select v-model="form.kategori" :class="{ 'input-error': errors.kategori }">
+                <option value="">-- Pilih Kategori --</option>
+                <option v-for="kat in kategoriList" :key="kat" :value="kat" v-text="kat"></option>
+            </select>
+            <span class="error-text" v-if="errors.kategori" v-text="errors.kategori"></span>
+        </div>
+        <div class="form-field">
+            <label>UT-Daerah</label>
+            <select v-model="form.upbjj" :class="{ 'input-error': errors.upbjj }">
+                <option value="">-- Pilih UT-Daerah --</option>
+                <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj" v-text="upbjj"></option>
+            </select>
+            <span class="error-text" v-if="errors.upbjj" v-text="errors.upbjj"></span>
+        </div>
+        <div class="form-field">
+            <label>Lokasi Rak</label>
+            <input type="text" v-model="form.lokasiRak" :class="{ 'input-error': errors.lokasiRak }"
+                   @keyup.enter="submitForm" placeholder="Contoh: R1-A3">
+            <span class="error-text" v-if="errors.lokasiRak" v-text="errors.lokasiRak"></span>
+        </div>
+        <div class="form-field">
+            <label>Harga (Rp)</label>
+            <input type="number" v-model.number="form.harga" :class="{ 'input-error': errors.harga }"
+                   @keyup.enter="submitForm" placeholder="Harga" min="0">
+            <span class="error-text" v-if="errors.harga" v-text="errors.harga"></span>
+        </div>
+        <div class="form-field">
+            <label>Jumlah Stok</label>
+            <input type="number" v-model.number="form.qty" :class="{ 'input-error': errors.qty }"
+                   @keyup.enter="submitForm" placeholder="Qty" min="0">
+            <span class="error-text" v-if="errors.qty" v-text="errors.qty"></span>
+        </div>
+        <div class="form-field">
+            <label>Safety Stock</label>
+            <input type="number" v-model.number="form.safety" :class="{ 'input-error': errors.safety }"
+                   @keyup.enter="submitForm" placeholder="Safety" min="0">
+            <span class="error-text" v-if="errors.safety" v-text="errors.safety"></span>
+        </div>
+        <div class="form-field">
+            <label>Catatan HTML</label>
+            <input type="text" v-model="form.catatanHTML" @keyup.enter="submitForm"
+                   placeholder="Catatan (opsional, boleh HTML)">
+        </div>
+    </div>
+    <div class="form-actions">
+        <button class="btn btn-success" @click="submitForm">
+            {{ isEdit ? 'Simpan Perubahan' : 'Tambah Data' }}
+        </button>
+        <button class="btn btn-secondary" @click="$emit('cancel')">Batal</button>
+    </div>
+</div>

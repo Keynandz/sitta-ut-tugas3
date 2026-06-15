@@ -1,0 +1,87 @@
+<div>
+    <div class="flex-between mb-20">
+        <h2 style="color:#1a237e;">Tracking Delivery Order</h2>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Pencarian</div>
+        <div class="search-bar">
+            <div class="filter-group">
+                <label>Cari berdasarkan No. DO atau NIM</label>
+                <input type="text" v-model="searchQuery" placeholder="Ketik No. DO atau NIM..."
+                       @keyup.enter="doSearch" @keyup.esc="clearSearch">
+            </div>
+            <button class="btn btn-primary" @click="doSearch" style="align-self:flex-end;">Cari</button>
+            <button class="btn btn-secondary" @click="clearSearch" style="align-self:flex-end;">Reset</button>
+        </div>
+        <p style="font-size:0.82rem;color:#888;">Tekan <strong>Enter</strong> untuk mencari, <strong>Esc</strong> untuk reset</p>
+    </div>
+
+    <div class="card" v-if="filteredTracking.length > 0" style="margin-bottom:8px;">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.82rem;">
+            <span><span class="status-dot dot-disiapkan"></span> Disiapkan</span>
+            <span><span class="status-dot dot-tujuan"></span> Tujuan</span>
+            <span><span class="status-dot dot-diantar"></span> Sedang Diantar</span>
+            <span><span class="status-dot dot-diterima"></span> Sampai dan Diterima</span>
+        </div>
+    </div>
+
+    <div v-if="filteredTracking.length > 0">
+        <div class="tracking-card" v-for="(track, tIdx) in filteredTracking" :key="track.doNumber">
+            <div class="tracking-card-header">
+                <h4 v-text="track.doNumber"></h4>
+                <span class="status-badge" :class="getStatusClass(track.status)" v-text="track.status"></span>
+            </div>
+
+            <div class="delivery-progress-bar">
+                <div class="progress-step" v-for="(step, sIdx) in deliverySteps" :key="sIdx"
+                     :class="{ 'step-active': isStepReached(track.status, sIdx), 'step-current': track.status === step }">
+                    <div class="step-circle">{{ sIdx + 1 }}</div>
+                    <div class="step-label" v-text="step"></div>
+                </div>
+                <div class="progress-line">
+                    <div class="progress-fill" :style="{ width: getProgressWidth(track.status) }"></div>
+                </div>
+            </div>
+
+            <div class="tracking-info">
+                <div class="tracking-info-item"><strong>NIM:</strong> <span v-text="track.nim"></span></div>
+                <div class="tracking-info-item"><strong>Nama:</strong> <span v-text="track.nama"></span></div>
+                <div class="tracking-info-item"><strong>Ekspedisi:</strong> <span v-text="track.ekspedisi"></span></div>
+                <div class="tracking-info-item"><strong>Tanggal Kirim:</strong> <span>{{ track.tanggalKirim | tanggal }}</span></div>
+                <div class="tracking-info-item"><strong>Paket:</strong> <span v-text="track.paket"></span></div>
+                <div class="tracking-info-item"><strong>Total:</strong> <span>{{ track.total | rupiah }}</span></div>
+            </div>
+
+            <div v-if="track.status !== 'Sampai dan Diterima'" class="status-actions">
+                <button class="btn btn-primary btn-sm" @click="advanceStatus(tIdx)">
+                    Ubah ke: {{ getNextStatus(track.status) }}
+                </button>
+            </div>
+
+            <div v-if="track.perjalanan && track.perjalanan.length > 0">
+                <h5 style="color:#1a237e;margin-bottom:8px;">Riwayat Perjalanan</h5>
+                <div class="timeline">
+                    <div class="timeline-item" v-for="(p, pIdx) in track.perjalanan" :key="pIdx">
+                        <div class="time" v-text="p.waktu"></div>
+                        <div class="desc" v-text="p.keterangan"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10" style="display:flex;gap:10px;align-items:flex-end;">
+                <div class="filter-group" style="flex:1;">
+                    <label>Tambah Keterangan</label>
+                    <input type="text" v-model="newProgress[track.doNumber]" placeholder="Keterangan progress..."
+                           @keyup.enter="addProgress(tIdx)">
+                </div>
+                <button class="btn btn-primary btn-sm" @click="addProgress(tIdx)">+ Progress</button>
+            </div>
+        </div>
+    </div>
+    <div v-else class="card">
+        <div class="empty-state">
+            Tidak ada data tracking yang ditemukan.
+        </div>
+    </div>
+</div>

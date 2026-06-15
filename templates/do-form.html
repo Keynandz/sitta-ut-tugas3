@@ -1,0 +1,81 @@
+<div>
+    <div class="flex-between mb-20">
+        <h2 style="color:#1a237e;">Buat Delivery Order Baru</h2>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Formulir Delivery Order</div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label>Nomor DO</label>
+                <input type="text" :value="newDONumber" disabled>
+            </div>
+            <div class="form-field">
+                <label>NIM</label>
+                <input type="text" v-model="doForm.nim" :class="{ 'input-error': doErrors.nim }"
+                       @keyup.enter="submitDO" placeholder="Masukkan NIM">
+                <span class="error-text" v-if="doErrors.nim" v-text="doErrors.nim"></span>
+            </div>
+            <div class="form-field">
+                <label>Nama</label>
+                <input type="text" v-model="doForm.nama" :class="{ 'input-error': doErrors.nama }"
+                       @keyup.enter="submitDO" placeholder="Nama lengkap">
+                <span class="error-text" v-if="doErrors.nama" v-text="doErrors.nama"></span>
+            </div>
+            <div class="form-field">
+                <label>Ekspedisi</label>
+                <select v-model="doForm.ekspedisi" :class="{ 'input-error': doErrors.ekspedisi }">
+                    <option value="">-- Pilih Ekspedisi --</option>
+                    <option v-for="p in pengirimanList" :key="p.kode" :value="p.kode">
+                        {{ p.nama }}
+                    </option>
+                </select>
+                <span class="error-text" v-if="doErrors.ekspedisi" v-text="doErrors.ekspedisi"></span>
+            </div>
+            <div class="form-field">
+                <label>Paket Bahan Ajar</label>
+                <select v-model="doForm.paketKode" :class="{ 'input-error': doErrors.paketKode }">
+                    <option value="">-- Pilih Paket --</option>
+                    <option v-for="pkt in paketList" :key="pkt.kode" :value="pkt.kode">
+                        {{ pkt.kode }} - {{ pkt.nama }}
+                    </option>
+                </select>
+                <span class="error-text" v-if="doErrors.paketKode" v-text="doErrors.paketKode"></span>
+            </div>
+            <div class="form-field">
+                <label>Tanggal Kirim</label>
+                <input type="date" v-model="doForm.tanggalKirim" :class="{ 'input-error': doErrors.tanggalKirim }">
+                <span class="error-text" v-if="doErrors.tanggalKirim" v-text="doErrors.tanggalKirim"></span>
+            </div>
+            <div class="form-field">
+                <label>Total Harga</label>
+                <input type="text" :value="selectedPaketHarga | rupiah" disabled>
+            </div>
+        </div>
+
+        <div class="paket-detail" v-if="selectedPaketDetail">
+            <h5>Detail Isi Paket: {{ selectedPaketDetail.nama }}</h5>
+            <ul>
+                <li v-for="(isi, idx) in selectedPaketDetail.isi" :key="idx">
+                    {{ isi }} - {{ getStokName(isi) }}
+                </li>
+            </ul>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-success" @click="submitDO">Simpan Delivery Order</button>
+            <button class="btn btn-secondary" @click="resetForm">Reset</button>
+        </div>
+    </div>
+
+    <div class="card" v-if="lastCreated">
+        <div class="card-title">Delivery Order Terakhir Dibuat</div>
+        <div class="tracking-info">
+            <div class="tracking-info-item"><strong>No. DO:</strong> <span v-text="lastCreated.doNumber"></span></div>
+            <div class="tracking-info-item"><strong>NIM:</strong> <span v-text="lastCreated.nim"></span></div>
+            <div class="tracking-info-item"><strong>Nama:</strong> <span v-text="lastCreated.nama"></span></div>
+            <div class="tracking-info-item"><strong>Status:</strong> <span class="status-badge status-aman" v-text="lastCreated.status"></span></div>
+            <div class="tracking-info-item"><strong>Total:</strong> <span>{{ lastCreated.total | rupiah }}</span></div>
+        </div>
+    </div>
+</div>
